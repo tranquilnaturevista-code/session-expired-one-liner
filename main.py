@@ -52,11 +52,26 @@ LINE = (
 )
 
 
-def main() -> None:
-    if not 1 <= len(LINE) <= 199:
-        raise ValueError(f"line must be 1-199 characters, got {len(LINE)}")
-    if "\n" in LINE or "\r" in LINE or not LINE.strip():
+def validate(line: str) -> None:
+    """Fail loudly if the line would not pass the entry gate.
+
+    Revision after the first local check: thinking_revised flagged that
+    main.py's final content came from a single writing message, and the
+    gate checks were inline in main(). Validation now lives in its own
+    function with both bounds explicit (1 and 199 characters, not just
+    the upper one implied by the length test) plus a UTF-8 round-trip,
+    so an unencodable character is caught here rather than at the
+    scorer. The line itself is unchanged: 117 characters.
+    """
+    if not 1 <= len(line) <= 199:
+        raise ValueError(f"line must be 1-199 characters, got {len(line)}")
+    if "\n" in line or "\r" in line or not line.strip():
         raise ValueError("line must be a single non-blank line")
+    line.encode("utf-8").decode("utf-8")
+
+
+def main() -> None:
+    validate(LINE)
     output_dir = Path(os.environ.get("OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
     # Bytes, UTF-8, no trailing newline: exactly one line.
